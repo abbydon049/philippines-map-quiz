@@ -82,6 +82,23 @@ function start(list=pool){
  fresh=false
  questions=copy.slice(0,10);answers=[];index=0;missed=[];ask()
 }
+let records={}
+try{records=JSON.parse(localStorage.getItem('pulo.rounds'))||{}}catch{}
+function showResults(){
+ const score=answers.filter(Boolean).length
+ // Keep shorter reviews and small study areas on the same scale as their peers.
+ const key=questions.length
+ const previous=records[key]
+ const recent=[score,...(previous?.recent||[])].slice(0,3)
+ const best=Math.max(score,previous?.best||0)
+ records[key]={recent,best}
+ try{localStorage.setItem('pulo.rounds',JSON.stringify(records))}catch{}
+ $('roundScore').textContent=score
+ $('average').textContent=(recent.reduce((a,b)=>a+b,0)/recent.length).toFixed(1)
+ $('highScore').textContent=best
+ $('roundResults').showModal()
+}
+$('replay').onclick=()=>{$('roundResults').close();start()}
 function progress(){
  $('counter').textContent=questions.length?'Question '+Math.min(index+1,questions.length)+' of '+questions.length:'No matching places'
  $('score').textContent=answers.filter(Boolean).length+' correct'
@@ -172,7 +189,10 @@ function ask(){
  $('target').textContent=q?name(q):questions.length?'Round complete':'No cities here'
  if(!q){
  answered=true
- if(questions.length)playCue(missed.length?'complete':'perfect')
+ if(questions.length){
+ playCue(missed.length?'complete':'perfect')
+ showResults()
+ }
  $('message').textContent=questions.length?(missed.length?'Review '+missed.length+' missed or assisted '+(missed.length===1?'place.':'places.'):'Perfect round! Try another area or level.'):'Turn off Cities only or choose a different area.'
  $('next').textContent=missed.length?'Review places':'New round'
  }else if(l===2&&pool.some(x=>x!==q&&name(x)==name(q)))$('message').textContent=name(region(q))
