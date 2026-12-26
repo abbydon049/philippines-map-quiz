@@ -64,6 +64,13 @@ h1{font-size:30px;letter-spacing:-1px;margin:7px 0 0;line-height:1.22}
 #hint:hover{background:#ffedb9}
 #restart{width:100%;padding:18px;color:#587080;font-size:13px}
 .primary{background:var(--green);color:white;width:100%;min-height:45px}
+#roundResults{width:min(360px,92vw);text-align:center;border-radius:30px;padding:30px 24px 24px}
+#scoreTitle{text-transform:uppercase;letter-spacing:.12em;font-size:16px;margin:0}
+#roundScore{display:block;color:var(--green);font-size:76px;line-height:1.3;font-weight:800}
+.records,#roundResults form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.records{margin:22px 0 28px;font-weight:700;border-block:1px solid var(--line);padding:18px 0}
+.records b{display:block;font-size:24px}
+#roundResults form button{justify-content:center}
 .primary:hover{background:#06695e;color:white}
 [hidden]{display:none!important}
 dialog{width:min(440px,92vw);border:none;border-radius:20px;color:inherit;padding:30px;line-height:1.65}
