@@ -34,3 +34,9 @@ Shapes are simplified for study. Some barangays lack mapped boundaries. Province
 The converted maps are tracked. Only to refresh them, save the desired release's geojson-medres.zip as maps.zip and run `python build.py`. This replaces maps.js and barangays.js with projected SVG paths. Review parent codes, counts, credits, labels and tests before releasing a new snapshot.
 
 See [AGENTS.md](AGENTS.md) for the workflow and [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## Android test build
+
+Set JAVA_HOME to JDK 17 and ANDROID_HOME to an Android SDK with platform 35 and Build Tools 35.0.0. Run `python android/build.py` from the project root. It rebuilds the offline file and creates **Pulo.apk** for Android 8 or newer. Use an up-to-date Android System WebView.
+
+Transfer the APK to your phone and open it to install. Progress is separate from browser progress. Keep the local .android-build/debug.jks for updates. This test key is unsuitable for distribution. Before merging, test launch in airplane mode, rotation, map gestures, sound, and progress after reopening.
