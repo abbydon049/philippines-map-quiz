@@ -75,7 +75,7 @@ const actions=document.querySelector('.actions')
 let audio
 const melodies={
  correct:{peak:0.085,notes:[659,988]},
- wrong:{peak:0.22,notes:[247,185]},
+ wrong:{peak:0.8,notes:[247,185]},
  complete:{peak:0.15,notes:[392,494,587,784]},
  perfect:{peak:0.15,notes:[523,659,784,1047,1319]}
 }
