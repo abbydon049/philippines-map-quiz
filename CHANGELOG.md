@@ -1,5 +1,9 @@
 # Release history
 
+## v1.0.1
+
+- After a miss or skip, smoothly return to the full study area while highlighting the answer in green. Reduced motion makes the return immediate.
+
 ## v1.0.0
 
 - Practise regions, provinces, cities and municipalities, and mapped barangays.
