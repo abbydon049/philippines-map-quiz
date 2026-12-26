@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const icons={search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+speaker:'M3 9h4l6-5v16l-6-5H3zM16 9q3 3 0 6M19 6q6 6 0 12',
 chart:'M4 19V12M11 19V5M18 19V9',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01',
 map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
 layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -72,7 +73,49 @@ function progress(){
  $('track').innerHTML=questions.map((x,i)=>'<span class="'+(i<answers.length?answers[i]?'win':'loss':i===index?'current':'')+'"></span>').join('')
 }
 const actions=document.querySelector('.actions')
-let audio
+let audio,master
+const volume=$('volume'),speaker=$('speaker')
+try{
+ const saved=localStorage.getItem('pulo.sfxVolume')
+ if(saved!==null && saved.trim() && +saved>=0 && +saved<=200)volume.value=saved
+}catch{}
+function updateVolume(){
+ const value=volume.value+'%'
+ $('percent').textContent=value
+ volume.setAttribute('aria-valuetext',value)
+ if(master)master.gain.setTargetAtTime(volume.value/100,audio.currentTime,0.005)
+}
+updateVolume()
+volume.oninput=()=>{
+ updateVolume()
+ try{localStorage.setItem('pulo.sfxVolume',volume.value)}catch{}
+}
+function showVolume(open){
+ $('volumePanel').hidden=!open
+ speaker.setAttribute('aria-expanded',String(open))
+ if(open)volume.focus()
+}
+speaker.onclick=()=>showVolume($('volumePanel').hidden)
+for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+ if(!$('sound').contains(e.target))showVolume(false)
+})
+$('sound').onkeydown=e=>{
+ if(e.key==='Escape'){showVolume(false);speaker.focus()}
+}
+function setupAudio(){
+ audio=new AudioContext()
+ master=audio.createGain()
+ master.gain.value=volume.value/100
+ // Leave headroom at 200% before applying a soft ceiling above 0.85.
+ const headroom=audio.createGain(),limit=audio.createWaveShaper()
+ headroom.gain.value=0.5
+ limit.curve=Float32Array.from({length:4097},(_,i)=>{
+  const x=i/1024-2
+  return Math.abs(x)<=0.85?x:Math.sign(x)*(0.85+0.15*Math.tanh((Math.abs(x)-0.85)/0.15))
+ })
+ master.connect(headroom).connect(limit).connect(audio.destination)
+ for(const clip of Object.values(clips))audio.createMediaElementSource(clip).connect(master)
+}
 const clips={correct:new Audio('correct_pop.mp3'),wrong:new Audio('wrong_zap.mp3')}
 const melodies={
  complete:{peak:0.15,notes:[392,494,587,784]},
@@ -80,14 +123,14 @@ const melodies={
 }
 function playCue(cue){
  try{
+  if(!audio)setupAudio()
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
   const clip=clips[cue]
   if(clip){
    clip.currentTime=0
    clip.play().catch(()=>{})
    return
   }
-  audio??=new AudioContext()
-  if(audio.state==='suspended')audio.resume().catch(()=>{})
   const start=audio.currentTime
   const {peak,notes}=melodies[cue]
   notes.forEach((frequency,i)=>{
@@ -97,7 +140,7 @@ function playCue(cue){
    gain.gain.setValueAtTime(0,t)
    gain.gain.linearRampToValueAtTime(peak,t+0.012)
    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.28)
-   note.connect(gain).connect(audio.destination)
+   note.connect(gain).connect(master)
    note.start(t)
    note.stop(t+0.29)
   })

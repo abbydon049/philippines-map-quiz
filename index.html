@@ -4,7 +4,14 @@
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <header><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path fill="#0d847b" d="M2 10L14 5V32L2 37Z"/><path fill="#59c5a2" d="M14 5L26 10V37L14 32Z"/><path fill="#0d847b" d="M26 10L38 5V32L26 37Z"/><path fill="#ffb840" stroke="white" stroke-width="2" d="M20 24Q10 14 10 10A10 10 0 0 1 30 10Q30 14 20 24Z"/><circle cx="20" cy="10" r="3.8" fill="white"/></svg>Pulo</div><span class="subtitle">Philippines Map Quiz</span>
-<nav><button id="stats"><i data-i="chart"></i>My progress</button><button id="help"><i data-i="help"></i>How to play</button></nav></header>
+<nav>
+<div id="sound">
+<button id="speaker" aria-label="SFX volume" aria-expanded="false" aria-controls="volumePanel"><i data-i="speaker"></i></button>
+<div id="volumePanel" hidden>
+<div class="line"><label for="volume">SFX volume</label><output id="percent" for="volume"></output></div>
+<input id="volume" type="range" min="0" max="200" value="150">
+</div></div>
+<button id="stats"><i data-i="chart"></i>My progress</button><button id="help"><i data-i="help"></i>How to play</button></nav></header>
 <main>
 <div id="ocean">
 <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive quiz map"><g id="world"><g id="seas"></g><g id="land"></g></g></svg>
