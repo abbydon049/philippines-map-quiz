@@ -225,7 +225,16 @@ $('skip').onclick=()=>answer(null)
 $('restart').onclick=()=>start()
 level.onchange=configure;area.onchange=$('cities').onchange=refresh
 let k=1,base=1,tx=0,ty=0
-function render(){$('world').setAttribute('transform','translate('+tx+' '+ty+') scale('+k+')')}
+// Pan the painted SVG layer until release. Zoom and fit also commit any pending pan.
+let panOrigin=null
+function render(){
+ if(panOrigin){
+  svg.style.transform=''
+  svg.classList.remove('panning')
+  panOrigin=null
+ }
+ $('world').setAttribute('transform','translate('+tx+' '+ty+') scale('+k+')')
+}
 function frame(b,factor){
  let w=svg.clientWidth,h=svg.clientHeight
  k=Math.min(w/(b.width*factor),h/(b.height*factor))
@@ -247,10 +256,11 @@ function zoom(f,x=svg.clientWidth/2,y=svg.clientHeight/2){
  tx=x-(x-tx)*f;ty=y-(y-ty)*f;k*=f;render()
 }
 $('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5);$('fit').onclick=fit
-svg.onwheel=e=>{e.preventDefault();let r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)}
+svg.onwheel=e=>{e.preventDefault();let r=$('ocean').getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)}
 let fingers=new Map(),drag=false,down
 svg.onpointerdown=e=>{
  if(e.button!==0)return
+ if(panOrigin)render()
  svg.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);down=e;drag=fingers.size>1
 }
 const dist=()=>{let [a,b]=fingers.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
@@ -261,10 +271,20 @@ svg.onpointermove=e=>{
  let d=fingers.size===2?dist():0
  fingers.set(e.pointerId,e)
  if(d){let [a,b]=fingers.values(),r=svg.getBoundingClientRect();zoom(dist()/d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}
- else{tx+=e.clientX-p.clientX;ty+=e.clientY-p.clientY;render()}
+ else{
+  if(!panOrigin){
+   panOrigin={tx,ty}
+   svg.classList.add('panning')
+  }
+  tx+=e.clientX-p.clientX;ty+=e.clientY-p.clientY
+  svg.style.transform='translate3d('+(tx-panOrigin.tx)+'px,'+(ty-panOrigin.ty)+'px,0)'
+ }
 }
-svg.onpointerup=e=>{if(fingers.delete(e.pointerId)&&!drag&&down.target.unit)answer(down.target.unit)}
-svg.onpointercancel=e=>{drag=true;fingers.delete(e.pointerId)}
+svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{
+ if(!fingers.delete(e.pointerId))return
+ if(panOrigin)render()
+ if(e.type==='pointerup'&&!drag&&down.target.unit)answer(down.target.unit)
+}
 new ResizeObserver(()=>{
  fit()
  if(index<questions.length&&(hinted||answered&&!answers[index]))focusPlace(questions[index],answered?3:5)
