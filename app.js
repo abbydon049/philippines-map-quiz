@@ -212,8 +212,8 @@ function answer(x){
  paths.get(q).classList.add(ok?'right':'corrected')
  if(x&&!ok)paths.get(x).classList.add('wrong')
  $('message').textContent=(ok?'Correct! ':x?'You picked '+label(x)+'. ':'Skipped. ')+(l===0?q[1]:l===1?name(region(q)):l===2?label(q):label(region(q)))+(ok?'':' • Answer in green')
- if(!ok)focusPlace(q,3)
  progress();actions.hidden=true;$('next').hidden=false;$('next').textContent=index+1===questions.length?'See results':'Next question  →'
+ if(!ok)returnToMap()
 }
 $('next').onclick=()=>{if(index>=questions.length)start(missed.length?missed:pool);else{index++;ask()}}
 $('hint').onclick=()=>{
@@ -225,6 +225,27 @@ $('skip').onclick=()=>answer(null)
 $('restart').onclick=()=>start()
 level.onchange=configure;area.onchange=$('cities').onchange=refresh
 let k=1,base=1,tx=0,ty=0
+let fitX,fitY,fitWidth,fitHeight,returnFrame
+function returnToMap(){
+ const start=performance.now(),scale=k,x=tx,y=ty
+ // Feedback can change the map height on phones before ResizeObserver runs.
+ if(svg.clientWidth!==fitWidth||svg.clientHeight!==fitHeight)fit()
+ if(scale===base&&x===fitX&&y===fitY)return
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return fit()
+ k=scale;tx=x;ty=y;render()
+ function step(now){
+  const t=Math.max(0,(now-start)/550)
+  if(t>=1){k=base;tx=fitX;ty=fitY;render();return}
+  const ease=t*t*(3-2*t)
+  // Interpolate scale geometrically for a steady return even from deep zoom.
+  k=scale*(base/scale)**ease
+  const fraction=scale===base?ease:(k-scale)/(base-scale)
+  tx=x+(fitX-x)*fraction;ty=y+(fitY-y)*fraction
+  render()
+  returnFrame=requestAnimationFrame(step)
+ }
+ returnFrame=requestAnimationFrame(step)
+}
 function render(){$('world').setAttribute('transform','translate('+tx+' '+ty+') scale('+k+')')}
 function frame(b,factor){
  let w=svg.clientWidth,h=svg.clientHeight
@@ -232,8 +253,10 @@ function frame(b,factor){
  tx=w/2-k*(b.x+b.width/2);ty=h/2-k*(b.y+b.height/2);render()
 }
 function fit(){
+ cancelAnimationFrame(returnFrame)
  if(!paths.size)return
- frame(land.getBBox(),1.11);base=k
+ fitWidth=svg.clientWidth;fitHeight=svg.clientHeight
+ frame(land.getBBox(),1.11);base=k;fitX=tx;fitY=ty
  $('seas').innerHTML=area.value==='all'?[[65000,571000,'West Philippine Sea'],[1140000,736000,'Philippine Sea'],[476000,1350000,'Sulu Sea'],[790000,1710000,'Celebes Sea']].map(([x,y,t])=>'<text transform="translate('+x+' '+y+') scale('+Math.min(2750,1/k)+')">'+t+'</text>').join(''):''
 }
 function focusPlace(q,n){
@@ -243,6 +266,7 @@ function focusPlace(q,n){
  tx=svg.clientWidth/2-next*(b.x+b.width/2);ty=svg.clientHeight/2-next*(b.y+b.height/2);k=next;render()
 }
 function zoom(f,x=svg.clientWidth/2,y=svg.clientHeight/2){
+ cancelAnimationFrame(returnFrame)
  f=Math.min(Math.max(k*f,base*.75),base*200)/k
  tx=x-(x-tx)*f;ty=y-(y-ty)*f;k*=f;render()
 }
@@ -258,6 +282,7 @@ svg.onpointermove=e=>{
  let p=fingers.get(e.pointerId);if(!p)return
  if(!drag&&Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<5)return
  drag=true
+ cancelAnimationFrame(returnFrame)
  let d=fingers.size===2?dist():0
  fingers.set(e.pointerId,e)
  if(d){let [a,b]=fingers.values(),r=svg.getBoundingClientRect();zoom(dist()/d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}
@@ -266,8 +291,9 @@ svg.onpointermove=e=>{
 svg.onpointerup=e=>{if(fingers.delete(e.pointerId)&&!drag&&down.target.unit)answer(down.target.unit)}
 svg.onpointercancel=e=>{drag=true;fingers.delete(e.pointerId)}
 new ResizeObserver(()=>{
+ if(svg.clientWidth===fitWidth&&svg.clientHeight===fitHeight)return
  fit()
- if(index<questions.length&&(hinted||answered&&!answers[index]))focusPlace(questions[index],answered?3:5)
+ if(index<questions.length&&hinted&&(!answered||answers[index]))focusPlace(questions[index],5)
 }).observe(svg)
 function show(html){document.querySelector('article').innerHTML=html;$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
