@@ -73,14 +73,19 @@ function progress(){
 }
 const actions=document.querySelector('.actions')
 let audio
+const clips={correct:new Audio('correct_pop.mp3'),wrong:new Audio('wrong_zap.mp3')}
 const melodies={
- correct:{peak:0.085,notes:[659,988]},
- wrong:{peak:0.8,notes:[247,185]},
  complete:{peak:0.15,notes:[392,494,587,784]},
  perfect:{peak:0.15,notes:[523,659,784,1047,1319]}
 }
 function playCue(cue){
  try{
+  const clip=clips[cue]
+  if(clip){
+   clip.currentTime=0
+   clip.play().catch(()=>{})
+   return
+  }
   audio??=new AudioContext()
   if(audio.state==='suspended')audio.resume().catch(()=>{})
   const start=audio.currentTime
