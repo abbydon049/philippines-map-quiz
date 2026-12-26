@@ -1,5 +1,8 @@
 const $=id=>document.getElementById(id)
-const icons={search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+const icons={
+moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z',
+sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5',
+search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
 speaker:'M3 9h4l6-5v16l-6-5H3zM16 9q3 3 0 6M19 6q6 6 0 12',
 chart:'M4 19V12M11 19V5M18 19V9',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01',
 map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
@@ -40,7 +43,19 @@ function configure(){
  }
  refresh()
 }
-const palette=['#8dd4a8','#b0de93','#71c9b5','#9cdcae','#88cf93','#b4df9e','#61bfaa','#a1dca3','#8fd3ba','#a9dc90','#79caa3','#96d6a1','#48b39f','#62bda2','#73cab2','#acd887','#8dd7b0','#65c4a8']
+const theme=$('theme')
+function setDark(dark){
+ document.documentElement.classList.toggle('dark',dark)
+ theme.setAttribute('aria-pressed',String(dark))
+ theme.title=dark?'Switch to light mode':'Switch to dark mode'
+}
+setDark(false)
+try{setDark(localStorage.getItem('pulo.theme')==='dark')}catch{}
+theme.onclick=()=>{
+ const dark=theme.getAttribute('aria-pressed')!=='true'
+ setDark(dark)
+ try{localStorage.setItem('pulo.theme',dark?'dark':'light')}catch{}
+}
 function refresh(){
  let a=area.value
  let shapes=maps[l].filter(x=>{
@@ -50,9 +65,9 @@ function refresh(){
  pool=shapes.filter(x=>l===1?x[3]=='Prov':l===2&&$('cities').checked?x[3]=='City':true)
  paths.clear();land.replaceChildren()
  land.classList.toggle('dense',shapes.length>100)
- for(let [i,x] of shapes.entries()){
+ for(let x of shapes){
  let path=document.createElementNS(NS,'path')
- path.setAttribute('d',x[4]);path.setAttribute('fill',palette[i%palette.length])
+ path.setAttribute('d',x[4])
  path.setAttribute('class',pool.includes(x)?'active':'inactive')
  path.unit=x;paths.set(x,path);land.append(path)
  }
@@ -148,7 +163,7 @@ function playCue(cue){
 }
 function ask(){
  answered=false;hinted=false
- for(let p of paths.values())p.classList.remove('right','wrong')
+ for(let p of paths.values())p.classList.remove('right','wrong','corrected')
  fit();progress()
  let q=questions[index]
  actions.hidden=!q;$('next').hidden=!!q||!questions.length
@@ -170,9 +185,9 @@ function answer(x){
  answers.push(ok);if(!ok||hinted)missed.push(q)
  let s=stats[q[0]]??={attempts:0,wins:0};s.attempts++;if(ok&&!hinted)s.wins++
  try{localStorage.pulo=JSON.stringify(stats)}catch{}
- paths.get(q).classList.add('right')
+ paths.get(q).classList.add(ok?'right':'corrected')
  if(x&&!ok)paths.get(x).classList.add('wrong')
- $('message').textContent=(ok?'Correct! ':x?'You picked '+label(x)+'. ':'Skipped. ')+(l===0?q[1]:l===1?name(region(q)):l===2?label(q):label(region(q)))+(ok?'':' • Answer in dark teal')
+ $('message').textContent=(ok?'Correct! ':x?'You picked '+label(x)+'. ':'Skipped. ')+(l===0?q[1]:l===1?name(region(q)):l===2?label(q):label(region(q)))+(ok?'':' • Answer in gold')
  if(!ok)focusPlace(q,3)
  progress();actions.hidden=true;$('next').hidden=false;$('next').textContent=index+1===questions.length?'See results':'Next question  →'
 }
