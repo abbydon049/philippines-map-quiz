@@ -31,7 +31,7 @@ main{height:calc(100dvh - 76px);background:var(--water);position:relative}
 #land .active:where(:hover,:focus-visible):where(:not(.right,.wrong,.corrected)){fill:#4997db;outline:none}
 #land .right{fill:var(--correct)}
 #land .wrong{fill:var(--wrong)}
-#land .corrected{fill:var(--gold)}
+#land .corrected{fill:var(--corrected)}
 #land .inactive{cursor:grab;fill:var(--inactive)}
 #seas{fill:#426679;letter-spacing:1.4px;font:italic 13px Georgia;text-anchor:middle;pointer-events:none}
 .compass,.tools,.credit{position:absolute;right:32px}
@@ -87,16 +87,16 @@ section{padding:12px 18px}#config{display:grid;grid-template-columns:1fr 1fr;gap
 #search{height:36px;width:34px}.field:has(#search:not([hidden])) .select{margin-right:38px}
 }
 
-:root{--water:#e1f3fa;--tile:#8da5ba;--inactive:#c4d6e1;--correct:#006c51;--wrong:#cf303d;--gold:#ffb000}
+:root{--water:#e1f3fa;--tile:#8da5ba;--inactive:#c4d6e1;--correct:#006c51;--wrong:#cf303d;--corrected:#50c85a}
 #theme[aria-pressed=false] [data-i=sun],#theme[aria-pressed=true] [data-i=moon]{display:none}
-.dark{color-scheme:dark;color:#edf6ff;--green:#42e4ae;--line:#39556b;--water:#10283f;--tile:#65819a;--inactive:#354e64;--correct:#42e4ae;--wrong:#ff696b;--gold:#ffd45a}
+.dark{color-scheme:dark;color:#edf6ff;--green:#42e4ae;--line:#39556b;--water:#10283f;--tile:#65819a;--inactive:#354e64;--correct:#42e4ae;--wrong:#ff696b;--corrected:#28b44b}
 .dark :is(header,aside,dialog,button,select),.dark #volumePanel,.dark #query{background:#18344a;border-color:var(--line)}
 .dark .brand{color:#edf6ff}
 .dark :is(.subtitle,.prompt,#message,#restart,article small,.credit,.compass){color:#bfd5e5}
 .dark #seas{fill:#adccdf}
 .dark :is(button:hover,#speaker[aria-expanded=true]){background:#264b63;color:var(--green)}
 .dark .primary{background:var(--green);color:#10283f}
-.dark #hint{background:#463e26;color:var(--gold);border-color:#796936}
+.dark #hint{background:#463e26;color:#ffd45a;border-color:#796936}
 :where(.dark) #track span{background:var(--line)}
 .dark #track .current{background:#aacce5}
 #track .win{background:var(--correct)}

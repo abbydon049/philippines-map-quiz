@@ -187,7 +187,7 @@ function answer(x){
  try{localStorage.pulo=JSON.stringify(stats)}catch{}
  paths.get(q).classList.add(ok?'right':'corrected')
  if(x&&!ok)paths.get(x).classList.add('wrong')
- $('message').textContent=(ok?'Correct! ':x?'You picked '+label(x)+'. ':'Skipped. ')+(l===0?q[1]:l===1?name(region(q)):l===2?label(q):label(region(q)))+(ok?'':' • Answer in gold')
+ $('message').textContent=(ok?'Correct! ':x?'You picked '+label(x)+'. ':'Skipped. ')+(l===0?q[1]:l===1?name(region(q)):l===2?label(q):label(region(q)))+(ok?'':' • Answer in green')
  if(!ok)focusPlace(q,3)
  progress();actions.hidden=true;$('next').hidden=false;$('next').textContent=index+1===questions.length?'See results':'Next question  →'
 }
