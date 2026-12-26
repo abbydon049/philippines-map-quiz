@@ -72,6 +72,32 @@ function progress(){
  $('track').innerHTML=questions.map((x,i)=>'<span class="'+(i<answers.length?answers[i]?'win':'loss':i===index?'current':'')+'"></span>').join('')
 }
 const actions=document.querySelector('.actions')
+let audio
+const melodies={
+ correct:{peak:0.085,notes:[659,988]},
+ wrong:{peak:0.8,notes:[247,185]},
+ complete:{peak:0.15,notes:[392,494,587,784]},
+ perfect:{peak:0.15,notes:[523,659,784,1047,1319]}
+}
+function playCue(cue){
+ try{
+  audio??=new AudioContext()
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+  const start=audio.currentTime
+  const {peak,notes}=melodies[cue]
+  notes.forEach((frequency,i)=>{
+   const note=audio.createOscillator(),gain=audio.createGain()
+   const t=start+i*0.105
+   note.frequency.value=frequency
+   gain.gain.setValueAtTime(0,t)
+   gain.gain.linearRampToValueAtTime(peak,t+0.012)
+   gain.gain.exponentialRampToValueAtTime(0.0001,t+0.28)
+   note.connect(gain).connect(audio.destination)
+   note.start(t)
+   note.stop(t+0.29)
+  })
+ }catch{} // Audio may be unavailable. Keep the quiz playable.
+}
 function ask(){
  answered=false;hinted=false
  for(let p of paths.values())p.classList.remove('right','wrong')
@@ -83,6 +109,7 @@ function ask(){
  $('target').textContent=q?name(q):questions.length?'Round complete':'No cities here'
  if(!q){
  answered=true
+ if(questions.length)playCue(missed.length?'complete':'perfect')
  $('message').textContent=questions.length?(missed.length?'Review '+missed.length+' missed or assisted '+(missed.length===1?'place.':'places.'):'Perfect round! Try another area or level.'):'Turn off Cities only or choose a different area.'
  $('next').textContent=missed.length?'Review places':'New round'
  }else if(l===2&&pool.some(x=>x!==q&&name(x)==name(q)))$('message').textContent=name(region(q))
@@ -91,6 +118,7 @@ function answer(x){
  if(answered||x&&!pool.includes(x))return
  answered=true
  let q=questions[index],ok=q===x
+ if(x)playCue(ok?'correct':'wrong')
  answers.push(ok);if(!ok||hinted)missed.push(q)
  let s=stats[q[0]]??={attempts:0,wins:0};s.attempts++;if(ok&&!hinted)s.wins++
  try{localStorage.pulo=JSON.stringify(stats)}catch{}
