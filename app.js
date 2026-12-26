@@ -74,22 +74,23 @@ function progress(){
 const actions=document.querySelector('.actions')
 let audio
 const melodies={
- correct:[659,988],
- wrong:[330,247],
- complete:[392,494,587,784],
- perfect:[523,659,784,1047,1319]
+ correct:{peak:0.085,notes:[659,988]},
+ wrong:{peak:0.22,notes:[247,185]},
+ complete:{peak:0.15,notes:[392,494,587,784]},
+ perfect:{peak:0.15,notes:[523,659,784,1047,1319]}
 }
 function playCue(cue){
  try{
   audio??=new AudioContext()
   if(audio.state==='suspended')audio.resume().catch(()=>{})
   const start=audio.currentTime
-  melodies[cue].forEach((frequency,i)=>{
+  const {peak,notes}=melodies[cue]
+  notes.forEach((frequency,i)=>{
    const note=audio.createOscillator(),gain=audio.createGain()
    const t=start+i*0.105
    note.frequency.value=frequency
    gain.gain.setValueAtTime(0,t)
-   gain.gain.linearRampToValueAtTime(0.085,t+0.012)
+   gain.gain.linearRampToValueAtTime(peak,t+0.012)
    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.28)
    note.connect(gain).connect(audio.destination)
    note.start(t)
