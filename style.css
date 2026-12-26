@@ -6,6 +6,17 @@ header{height:76px;padding:0 var(--gap);box-shadow:0 1px 7px #24496816;position:
 .brand{font-weight:800;letter-spacing:-1.5px;font-size:30px;gap:10px;color:#103c43}
 .subtitle{font-size:14px;font-weight:600;border-left:1px solid #d7e0e3;padding:4px 0 4px 20px;margin-left:21px;color:#657988}
 nav{margin-left:auto;gap:24px}
+#sound{position:relative}
+#speaker{width:44px;height:44px}
+#speaker[aria-expanded=true]{background:#eef8f6;color:var(--green)}
+#volumePanel{position:absolute;top:calc(100% + 6px);left:-12px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px #18344a20;padding:16px 16px 4px;font-size:13px;font-weight:700}
+#percent{color:var(--green)}
+#volume{display:block;width:160px;height:44px;margin:0;accent-color:var(--green);cursor:pointer}
+@media(max-width:410px){
+ nav #stats i,nav #help i{display:none}
+ nav #stats,nav #help{padding:6px;font-size:11px}
+ #volumePanel{left:auto;right:-90px}
+}
 button,select{font:inherit;color:inherit;background:white;cursor:pointer;font-weight:650;border:0}
 button{justify-content:center;gap:8px;border-radius:11px;padding:11px 14px;font-size:14px}
 button:hover{color:var(--green);background:#eef8f6}
