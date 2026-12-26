@@ -19,7 +19,7 @@ function group(x){let n=x[0]/1e8;return groups[[6,7,8,18].includes(n)?1:[9,10,11
 const region=x=>all.get(x[2]),name=x=>x[1].replace(/^Region [IVX-]+A? \((.*)\)$/,'$1').replace('Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)','BARMM').replace('Cordillera Administrative Region (CAR)','Cordillera (CAR)').replace('National Capital Region (NCR)','Metro Manila (NCR)').replace(' (Not a Province)','')
 function label(x){return x[3]=='City'||x[3]=='Mun'?name(x)+', '+(region(x)[3]=='Dist'?'Metro Manila':name(region(x))):name(x)}
 let l,pool,questions,index,answers,answered,hinted,stats={},paths=new Map(),missed=[],fresh=true
-try{stats=JSON.parse(localStorage.pulo||'{}')}catch{}
+let selection
 function configure(){
  l=level.selectedIndex
  $('search').hidden=l<2; $('only').hidden=l!==2
@@ -58,6 +58,10 @@ theme.onclick=()=>{
 }
 function refresh(){
  let a=area.value
+ const mode=l===2&&$('cities').checked?'cities':'all'
+ selection=[l,a,mode].join(':')
+ stats={}
+ try{stats=JSON.parse(localStorage.getItem('pulo.progress:'+selection))||{}}catch{}
  let shapes=maps[l].filter(x=>{
  if(a=='all')return true
  while(x){if(x[0]==a)return true;if(!x[2])return group(x)==a;x=region(x)}
@@ -86,8 +90,8 @@ let records={}
 try{records=JSON.parse(localStorage.getItem('pulo.rounds'))||{}}catch{}
 function showResults(){
  const score=answers.filter(Boolean).length
- // Keep shorter reviews and small study areas on the same scale as their peers.
- const key=questions.length
+ // Legacy length-only records can't be attributed to a study selection.
+ const key=selection+':'+questions.length
  const previous=records[key]
  const recent=[score,...(previous?.recent||[])].slice(0,3)
  const best=Math.max(score,previous?.best||0)
@@ -204,7 +208,7 @@ function answer(x){
  if(x)playCue(ok?'correct':'wrong')
  answers.push(ok);if(!ok||hinted)missed.push(q)
  let s=stats[q[0]]??={attempts:0,wins:0};s.attempts++;if(ok&&!hinted)s.wins++
- try{localStorage.pulo=JSON.stringify(stats)}catch{}
+ try{localStorage.setItem('pulo.progress:'+selection,JSON.stringify(stats))}catch{}
  paths.get(q).classList.add(ok?'right':'corrected')
  if(x&&!ok)paths.get(x).classList.add('wrong')
  $('message').textContent=(ok?'Correct! ':x?'You picked '+label(x)+'. ':'Skipped. ')+(l===0?q[1]:l===1?name(region(q)):l===2?label(q):label(region(q)))+(ok?'':' • Answer in green')
@@ -268,7 +272,11 @@ new ResizeObserver(()=>{
 function show(html){document.querySelector('article').innerHTML=html;$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
 $('help').onclick=()=>show('<h2>How to play</h2><p>Choose a level and study area. Tap the place named in the question. Each round covers up to 10 different places.</p><p>Drag to pan, scroll or pinch to zoom. Use the fit button to return to the whole area. Gray areas are outside the quiz.</p><p>Hints center the target. A correct answer with a hint counts in the round. Missed, skipped and assisted places come back for review.</p><small>Province groupings include independent cities for geographic study. NCR districts are available as study areas. Boundaries are simplified and some barangays lack mapped shapes. Data from <a href="https://github.com/faeldon/philippines-json-maps" target="_blank">Philippines JSON Maps</a>, PSGC Q3 2026. Adapted from NAMRIA and PSA via OCHA COD-AB, <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank">CC BY 3.0 IGO</a>.</small>')
-$('stats').onclick=()=>show('<h2>My progress</h2><p>Places identified correctly without a hint at least once on this browser.</p>'+maps.map((m,i)=>{let units=m.filter(x=>i!==1||x[3]=='Prov');return '<p><b>'+level.options[i].text+'</b><br>'+units.filter(x=>stats[x[0]]?.wins).length+' of '+units.length.toLocaleString()+'</p>'}).join('')+'<small>Changing your study area or restarting a round keeps this progress.</small>')
+$('stats').onclick=()=>{
+ const title=l===2&&$('cities').checked?'Cities only':level.selectedOptions[0].text
+ const count=pool.filter(x=>stats[x[0]]?.wins).length
+ show('<h2>My progress</h2><p><b>'+area.selectedOptions[0].text+' · '+title+'</b></p><p>'+count.toLocaleString()+' of '+pool.length.toLocaleString()+' places identified correctly without a hint.</p><small>Each study selection keeps its own progress on this browser.</small>')
+}
 configure()
 $('search').onclick=()=>{
  show('<h2>Find a study area</h2><input id="query" type="search" aria-label="Search" placeholder="Type a place name"><div id="results"></div>')

@@ -8,6 +8,8 @@ Download **Pulo.html** from the [private releases](https://github.com/abbydon049
 
 Progress stays in browser storage. Switching browsers or moving the file may give you a separate history. Git does not back up your quiz progress.
 
+High scores and averages of the last three rounds are separate for each study level, study area and round length. Cities only has its own records. Older scores without an area and level stay saved but are excluded from these records. My progress counts places learned without hints for the selected area, level and filter across all round lengths. Earlier global progress stays saved separately.
+
 ## Build and verify
 
 From the project root, run `python pack.py` with Python 3.10 or newer to generate the single-file **Pulo.html**. The packer uses only the standard library. Edit the source files and rebuild after changes.
